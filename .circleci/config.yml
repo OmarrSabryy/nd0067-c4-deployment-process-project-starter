@@ -120,6 +120,27 @@ jobs:
             cat .elasticbeanstalk/config.yml
 
       - run:
+          name: Diagnose Elastic Beanstalk environment
+          command: |
+            echo "AWS Identity:"
+            aws sts get-caller-identity
+
+            echo "AWS Region:"
+            echo "$AWS_REGION"
+
+            echo "Elastic Beanstalk Applications:"
+            aws elasticbeanstalk describe-applications \
+              --region us-east-1 \
+              --query 'Applications[].ApplicationName' \
+              --output table
+
+            echo "Elastic Beanstalk Environments:"
+            aws elasticbeanstalk describe-environments \
+              --region us-east-1 \
+              --query 'Environments[].{Name:EnvironmentName,Application:ApplicationName,Status:Status,Health:Health}' \
+              --output table
+
+      - run:
           name: Check the EB environment is visible to these credentials
           # Elastic Beanstalk returns an empty list (not an access error) for
           # environments the caller can't see, which surfaces later as
